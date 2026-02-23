@@ -1,15 +1,34 @@
-    //------Transmitter------
+const int buttonPin = 8;
+const int txPin = 10;
+
+unsigned long lastDebounceTime = 0;
+unsigned long debounceDelay = 50;
+bool lastButtonState = HIGH;
+bool buttonState = HIGH;
 
 void setup() {
-  pinMode(8, INPUT_PULLUP);  
-  pinMode(10, OUTPUT);       // Communication Channel - Transmit
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(txPin, OUTPUT);
 }
 
 void loop() {
-  if (digitalRead(8) == LOW) {   // Switch ON 
-    digitalWrite(10, HIGH);      // Digital ON
-  } 
-  else {
-    digitalWrite(10, LOW);       // Digital OFF
+  bool reading = digitalRead(buttonPin);
+
+  if (reading != lastButtonState) {
+    lastDebounceTime = millis();
   }
+
+  if ((millis() - lastDebounceTime) > debounceDelay) {
+    if (reading != buttonState) {
+      buttonState = reading;
+
+      if (buttonState == LOW) {
+        digitalWrite(txPin, HIGH);
+      } else {
+        digitalWrite(txPin, LOW);
+      }
+    }
+  }
+
+  lastButtonState = reading;
 }
